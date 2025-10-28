@@ -1,10 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:uuid/uuid.dart';
 import '../models/event_model.dart';
 
 class EventService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final _uuid = const Uuid();
 
   // Create event (organizer)
   Future<String> createEvent(EventModel event) async {
@@ -98,6 +96,27 @@ class EventService {
         .where('categoryId', isEqualTo: categoryId)
         .where('status', isEqualTo: 'approved')
         .orderBy('startDate', descending: false)
+        .snapshots()
+        .map((snapshot) =>
+            snapshot.docs.map((doc) => EventModel.fromFirestore(doc)).toList());
+  }
+
+  // Stream events by status
+  Stream<List<EventModel>> streamEventsByStatus(EventStatus status) {
+    return _firestore
+        .collection('events')
+        .where('status', isEqualTo: status.name)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) =>
+            snapshot.docs.map((doc) => EventModel.fromFirestore(doc)).toList());
+  }
+
+  // Stream all events (Admin)
+  Stream<List<EventModel>> streamAllEvents() {
+    return _firestore
+        .collection('events')
+        .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) =>
             snapshot.docs.map((doc) => EventModel.fromFirestore(doc)).toList());

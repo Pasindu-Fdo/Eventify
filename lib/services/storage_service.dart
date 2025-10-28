@@ -35,12 +35,13 @@ class StorageService {
   }
 
   // Upload event banner
-  Future<String> uploadEventBanner(File file, String eventId) async {
+  Future<String> uploadEventBanner(XFile file, String eventId) async {
     try {
-      final fileName = 'event_$eventId\_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'event_${eventId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final ref = _storage.ref().child('events/banners/$fileName');
       
-      final uploadTask = ref.putFile(file);
+      final fileBytes = await file.readAsBytes();
+      final uploadTask = ref.putData(fileBytes);
       final snapshot = await uploadTask.whenComplete(() {});
       
       return await snapshot.ref.getDownloadURL();
@@ -65,12 +66,13 @@ class StorageService {
   }
 
   // Upload user profile photo
-  Future<String> uploadProfilePhoto(File file, String userId) async {
+  Future<String> uploadProfilePhoto(XFile file, String userId) async {
     try {
       final fileName = 'profile_$userId.jpg';
       final ref = _storage.ref().child('users/profiles/$fileName');
       
-      final uploadTask = ref.putFile(file);
+      final fileBytes = await file.readAsBytes();
+      final uploadTask = ref.putData(fileBytes);
       final snapshot = await uploadTask.whenComplete(() {});
       
       return await snapshot.ref.getDownloadURL();

@@ -45,11 +45,10 @@ class AuthService {
         final userModel = UserModel(
           uid: credential.user!.uid,
           email: email,
-          displayName: displayName,
-          phoneNumber: phoneNumber,
+          name: displayName,
+          phone: phoneNumber ?? '',
           role: UserRole.user, // Default role
           createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
         );
 
         await _firestore
@@ -87,6 +86,15 @@ class AuthService {
     }
   }
 
+  // Update user profile with UserModel
+  Future<void> updateUserProfileModel(UserModel user) async {
+    try {
+      await _firestore.collection('users').doc(user.uid).update(user.toFirestore());
+    } catch (e) {
+      throw 'Failed to update profile: $e';
+    }
+  }
+
   // Update user role (Admin only)
   Future<void> updateUserRole(String uid, UserRole role) async {
     try {
@@ -96,6 +104,47 @@ class AuthService {
       });
     } catch (e) {
       throw 'Failed to update user role: $e';
+    }
+  }
+
+  // Create user with specific role (Admin only)
+  Future<UserCredential> createUserWithEmailAndPassword({
+    required String email,
+    required String password,
+    required String name,
+    required String phone,
+    required UserRole role,
+  }) async {
+    try {
+      // Note: This will sign out the current admin user temporarily
+      // For production, consider using Firebase Admin SDK or Cloud Functions
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      // Create user profile in Firestore
+      if (credential.user != null) {
+        final userModel = UserModel(
+          uid: credential.user!.uid,
+          email: email,
+          name: name,
+          phone: phone,
+          role: role,
+          createdAt: DateTime.now(),
+        );
+
+        await _firestore
+            .collection('users')
+            .doc(credential.user!.uid)
+            .set(userModel.toFirestore());
+      }
+
+      // Note: After creating the user, you'll need to sign the admin back in
+      // This is a limitation of the client SDK
+      return credential;
+    } on FirebaseAuthException catch (e) {
+      throw _handleAuthException(e);
     }
   }
 
