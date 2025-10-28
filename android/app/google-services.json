@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "879588375259",
+    "project_id": "eventify-test-981d6",
+    "storage_bucket": "eventify-test-981d6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:879588375259:android:8a2c8c5704b3cddee82afe",
+        "android_client_info": {
+          "package_name": "com.example.eventify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAe3CRKHtVS2dhphdlmcw2G4G5hG9P6xs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
