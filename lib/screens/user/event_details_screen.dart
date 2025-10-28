@@ -77,7 +77,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         eventId: event.id,
         eventTitle: event.title,
         userId: user.uid,
-        userName: userProfile.displayName,
+        userName:                           userProfile.name,
         userEmail: userProfile.email,
         qrCode: qrCode,
         price: event.ticketPrice,

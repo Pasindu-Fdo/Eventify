@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../services/auth_service.dart';
 import '../../services/event_service.dart';
 import '../../services/category_service.dart';
 import '../../models/event_model.dart';
@@ -31,7 +30,6 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authService = context.read<AuthService>();
     final eventService = context.read<EventService>();
     final categoryService = context.read<CategoryService>();
 
