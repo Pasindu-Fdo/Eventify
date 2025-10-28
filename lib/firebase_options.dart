@@ -42,47 +42,53 @@ class DefaultFirebaseOptions {
 
   // TODO: Replace these with your actual Firebase configuration
   // Run: flutterfire configure
-  
+
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'YOUR_API_KEY',
-    appId: 'YOUR_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    authDomain: 'YOUR_AUTH_DOMAIN',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyDozpD5LtnIC9ogh3i04BKaaeQiizFWKNM',
+    appId: '1:879588375259:web:af878a065e1a9c8fe82afe',
+    messagingSenderId: '879588375259',
+    projectId: 'eventify-test-981d6',
+    authDomain: 'eventify-test-981d6.firebaseapp.com',
+    storageBucket: 'eventify-test-981d6.firebasestorage.app',
+    measurementId: 'G-9909X62RM5',
   );
 
+  
+
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'YOUR_API_KEY',
-    appId: 'YOUR_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyDAe3CRKHtVS2dhphdlmcw2G4G5hG9P6xs',
+    appId: '1:879588375259:android:8a2c8c5704b3cddee82afe',
+    messagingSenderId: '879588375259',
+    projectId: 'eventify-test-981d6',
+    storageBucket: 'eventify-test-981d6.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'YOUR_API_KEY',
-    appId: 'YOUR_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyB2DH71gdhyM4GQiUfjhXi9rK9oztRhtFg',
+    appId: '1:879588375259:ios:d3362d558ba82076e82afe',
+    messagingSenderId: '879588375259',
+    projectId: 'eventify-test-981d6',
+    storageBucket: 'eventify-test-981d6.firebasestorage.app',
     iosBundleId: 'com.example.eventify',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'YOUR_API_KEY',
-    appId: 'YOUR_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyB2DH71gdhyM4GQiUfjhXi9rK9oztRhtFg',
+    appId: '1:879588375259:ios:d3362d558ba82076e82afe',
+    messagingSenderId: '879588375259',
+    projectId: 'eventify-test-981d6',
+    storageBucket: 'eventify-test-981d6.firebasestorage.app',
     iosBundleId: 'com.example.eventify',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'YOUR_API_KEY',
-    appId: 'YOUR_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyDozpD5LtnIC9ogh3i04BKaaeQiizFWKNM',
+    appId: '1:879588375259:web:66467eeae7dcdd89e82afe',
+    messagingSenderId: '879588375259',
+    projectId: 'eventify-test-981d6',
+    authDomain: 'eventify-test-981d6.firebaseapp.com',
+    storageBucket: 'eventify-test-981d6.firebasestorage.app',
+    measurementId: 'G-KMQ6RG4FR2',
   );
+
 }

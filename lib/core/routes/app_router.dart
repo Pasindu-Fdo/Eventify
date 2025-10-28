@@ -1,5 +1,23 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
+import '../../screens/auth/login_screen.dart';
+import '../../screens/auth/register_screen.dart';
+import '../../screens/admin/dashboard_screen.dart';
+import '../../screens/admin/event_management_screen.dart';
+import '../../screens/admin/user_management_screen.dart';
+import '../../screens/admin/category_management_screen.dart';
+import '../../screens/admin/reports_screen.dart';
+import '../../screens/organizer/dashboard_screen.dart';
+import '../../screens/organizer/create_event_screen.dart';
+import '../../screens/organizer/my_events_screen.dart';
+import '../../screens/organizer/event_details_screen.dart';
+import '../../screens/committee/dashboard_screen.dart';
+import '../../screens/committee/event_details_screen.dart';
+import '../../screens/user/home_screen.dart';
+import '../../screens/user/event_details_screen.dart';
+import '../../screens/user/my_tickets_screen.dart';
+import '../../screens/user/notifications_screen.dart';
+import '../../screens/user/profile_screen.dart';
 
 class AppRouter {
   // Route names
@@ -97,5 +115,77 @@ class AppRouter {
     }
     
     Navigator.of(context).pushNamed(route, arguments: eventId);
+  }
+
+  // Route generator
+  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      // Auth routes
+      case splash:
+        return MaterialPageRoute(builder: (_) => const LoginScreen()); // Using login as splash for now
+      case login:
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
+      case register:
+        return MaterialPageRoute(builder: (_) => const RegisterScreen());
+
+      // Admin routes
+      case adminDashboard:
+        return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
+      case adminEvents:
+        return MaterialPageRoute(builder: (_) => const AdminEventManagementScreen());
+      case adminUsers:
+        return MaterialPageRoute(builder: (_) => const AdminUserManagementScreen());
+      case adminCategories:
+        return MaterialPageRoute(builder: (_) => const AdminCategoryManagementScreen());
+      case adminReports:
+        return MaterialPageRoute(builder: (_) => const AdminReportsScreen());
+
+      // Organizer routes
+      case organizerDashboard:
+        return MaterialPageRoute(builder: (_) => const OrganizerDashboardScreen());
+      case organizerCreateEvent:
+        return MaterialPageRoute(builder: (_) => const CreateEventScreen());
+      case organizerMyEvents:
+        return MaterialPageRoute(builder: (_) => const MyEventsScreen());
+      case organizerEventDetails:
+        final eventId = settings.arguments as String?;
+        return MaterialPageRoute(
+          builder: (_) => OrganizerEventDetailsScreen(eventId: eventId ?? ''),
+        );
+
+      // Committee routes
+      case committeeDashboard:
+        return MaterialPageRoute(builder: (_) => const CommitteeDashboardScreen());
+      case committeeEventDetails:
+        final eventId = settings.arguments as String?;
+        return MaterialPageRoute(
+          builder: (_) => CommitteeEventDetailsScreen(eventId: eventId ?? ''),
+        );
+
+      // User routes
+      case userHome:
+        return MaterialPageRoute(builder: (_) => const UserHomeScreen());
+      case userEventDetails:
+        final eventId = settings.arguments as String?;
+        return MaterialPageRoute(
+          builder: (_) => EventDetailsScreen(eventId: eventId ?? ''),
+        );
+      case userMyTickets:
+        return MaterialPageRoute(builder: (_) => const MyTicketsScreen());
+      case userNotifications:
+        return MaterialPageRoute(builder: (_) => const NotificationsScreen());
+      case userProfile:
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
+
+      // Default/fallback
+      default:
+        return MaterialPageRoute(
+          builder: (_) => Scaffold(
+            body: Center(
+              child: Text('Route ${settings.name} not found'),
+            ),
+          ),
+        );
+    }
   }
 }

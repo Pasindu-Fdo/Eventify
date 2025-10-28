@@ -11,11 +11,6 @@ import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'core/constants/app_constants.dart';
 import 'core/routes/app_router.dart';
-import 'screens/auth/login_screen.dart';
-import 'screens/auth/register_screen.dart';
-import 'screens/user/home_screen.dart';
-import 'screens/user/event_details_screen.dart';
-import 'screens/user/my_tickets_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,22 +79,7 @@ class EventifyApp extends StatelessWidget {
           ),
         ),
         initialRoute: AppRouter.login,
-        routes: {
-          AppRouter.login: (context) => const LoginScreen(),
-          AppRouter.register: (context) => const RegisterScreen(),
-          AppRouter.userHome: (context) => const UserHomeScreen(),
-          AppRouter.userMyTickets: (context) => const MyTicketsScreen(),
-        },
-        onGenerateRoute: (settings) {
-          // Handle routes that require arguments
-          if (settings.name == AppRouter.userEventDetails) {
-            final eventId = settings.arguments as String;
-            return MaterialPageRoute(
-              builder: (context) => EventDetailsScreen(eventId: eventId),
-            );
-          }
-          return null;
-        },
+        onGenerateRoute: AppRouter.onGenerateRoute,
       ),
     );
   }
