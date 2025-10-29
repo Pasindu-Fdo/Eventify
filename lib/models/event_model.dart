@@ -170,4 +170,13 @@ class EventModel {
   bool get isOngoing => DateTime.now().isAfter(startDate) && DateTime.now().isBefore(endDate);
   bool get isCompleted => DateTime.now().isAfter(endDate);
   bool get isFull => currentAttendees >= maxAttendees;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is EventModel && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }

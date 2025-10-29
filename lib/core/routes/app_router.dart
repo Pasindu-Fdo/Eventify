@@ -11,6 +11,11 @@ import '../../screens/organizer/dashboard_screen.dart';
 import '../../screens/organizer/create_event_screen.dart';
 import '../../screens/organizer/my_events_screen.dart';
 import '../../screens/organizer/event_details_screen.dart';
+import '../../screens/organizer/attendees_screen.dart';
+import '../../screens/organizer/committee_screen.dart';
+import '../../screens/organizer/gallery_screen.dart';
+import '../../screens/organizer/qr_scanner_screen.dart';
+import '../../screens/organizer/add_committee_member_screen.dart';
 import '../../screens/committee/dashboard_screen.dart';
 import '../../screens/committee/event_details_screen.dart';
 import '../../screens/user/home_screen.dart';
@@ -28,6 +33,7 @@ class AppRouter {
   // Admin routes
   static const String adminDashboard = '/admin/dashboard';
   static const String adminEvents = '/admin/events';
+  static const String adminEventDetails = '/admin/event-details';
   static const String adminUsers = '/admin/users';
   static const String adminCategories = '/admin/categories';
   static const String adminReports = '/admin/reports';
@@ -40,6 +46,8 @@ class AppRouter {
   static const String organizerCommittee = '/organizer/committee';
   static const String organizerAttendees = '/organizer/attendees';
   static const String organizerGallery = '/organizer/gallery';
+  static const String organizerQRScanner = '/organizer/qr-scanner';
+  static const String organizerAddCommitteeMember = '/organizer/add-committee-member';
   
   // Committee routes
   static const String committeeDashboard = '/committee/dashboard';
@@ -133,6 +141,11 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
       case adminEvents:
         return MaterialPageRoute(builder: (_) => const AdminEventManagementScreen());
+      case adminEventDetails:
+        final eventId = settings.arguments as String?;
+        return MaterialPageRoute(
+          builder: (_) => OrganizerEventDetailsScreen(eventId: eventId ?? ''),
+        );
       case adminUsers:
         return MaterialPageRoute(builder: (_) => const AdminUserManagementScreen());
       case adminCategories:
@@ -151,6 +164,34 @@ class AppRouter {
         final eventId = settings.arguments as String?;
         return MaterialPageRoute(
           builder: (_) => OrganizerEventDetailsScreen(eventId: eventId ?? ''),
+        );
+      case organizerAttendees:
+        final eventId = settings.arguments as String?; // Optional: null shows all attendees
+        return MaterialPageRoute(
+          builder: (_) => AttendeesScreen(eventId: eventId),
+        );
+      case organizerCommittee:
+        final eventId = settings.arguments as String?; // Optional: null shows all committee
+        return MaterialPageRoute(
+          builder: (_) => CommitteeScreen(eventId: eventId),
+        );
+      case organizerGallery:
+        final eventId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => GalleryScreen(eventId: eventId),
+        );
+      case organizerQRScanner:
+        final eventId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => QRScannerScreen(eventId: eventId),
+        );
+      case organizerAddCommitteeMember:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => AddCommitteeMemberScreen(
+            eventId: args['eventId'] as String,
+            eventTitle: args['eventTitle'] as String,
+          ),
         );
 
       // Committee routes

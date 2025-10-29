@@ -74,4 +74,13 @@ class CategoryModel {
       isActive: isActive ?? this.isActive,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is CategoryModel && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }
