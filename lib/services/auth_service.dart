@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
 
@@ -116,9 +117,19 @@ class AuthService {
     required UserRole role,
   }) async {
     try {
-      // Note: This will sign out the current admin user temporarily
-      // For production, consider using Firebase Admin SDK or Cloud Functions
-      final credential = await _auth.createUserWithEmailAndPassword(
+      // Save current admin user email and password (they'll need to be re-authenticated)
+      // Better approach: Use a secondary Firebase app instance
+      
+      // Create a secondary Firebase app instance for user creation
+      final secondaryApp = await Firebase.initializeApp(
+        name: 'Secondary',
+        options: Firebase.app().options,
+      );
+      
+      final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
+      
+      // Create user with secondary auth instance
+      final credential = await secondaryAuth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -140,11 +151,16 @@ class AuthService {
             .set(userModel.toFirestore());
       }
 
-      // Note: After creating the user, you'll need to sign the admin back in
-      // This is a limitation of the client SDK
+      // Sign out from secondary auth and delete the app
+      await secondaryAuth.signOut();
+      await secondaryApp.delete();
+
+      // Admin remains logged in with primary auth instance
       return credential;
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
+    } catch (e) {
+      throw 'Failed to create user: $e';
     }
   }
 
@@ -221,6 +237,52 @@ class AuthService {
       return snapshot.docs.map((doc) => UserModel.fromFirestore(doc)).toList();
     } catch (e) {
       throw 'Failed to get users by role: $e';
+    }
+  }
+
+  // Search users by email or name
+  Future<List<UserModel>> searchUsers(String query) async {
+    try {
+      if (query.trim().isEmpty) return [];
+
+      final lowerQuery = query.toLowerCase();
+      
+      // Search by email (exact match or starts with)
+      final emailSnapshot = await _firestore
+          .collection('users')
+          .where('email', isGreaterThanOrEqualTo: lowerQuery)
+          .where('email', isLessThan: '${lowerQuery}z')
+          .limit(10)
+          .get();
+
+      // Search by name (we'll filter in memory since Firestore doesn't support case-insensitive search well)
+      final allSnapshot = await _firestore
+          .collection('users')
+          .limit(100)
+          .get();
+
+      final allUsers = allSnapshot.docs
+          .map((doc) => UserModel.fromFirestore(doc))
+          .toList();
+
+      // Filter by name containing query
+      final nameMatches = allUsers.where((user) => 
+        user.name.toLowerCase().contains(lowerQuery)
+      ).toList();
+
+      // Combine results and remove duplicates
+      final emailMatches = emailSnapshot.docs
+          .map((doc) => UserModel.fromFirestore(doc))
+          .toList();
+
+      final Set<String> seen = {};
+      final combined = [...emailMatches, ...nameMatches]
+          .where((user) => seen.add(user.uid))
+          .toList();
+
+      return combined.take(10).toList();
+    } catch (e) {
+      throw 'Failed to search users: $e';
     }
   }
 }
