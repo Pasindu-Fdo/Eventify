@@ -86,7 +86,7 @@ class OrganizerDashboardScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisSpacing: AppDimensions.paddingM,
                     mainAxisSpacing: AppDimensions.paddingM,
-                    childAspectRatio: 1.5,
+                    childAspectRatio: 1.3,
                     children: [
                       _StatCard(
                         title: 'Total Events',
@@ -148,13 +148,13 @@ class OrganizerDashboardScreen extends StatelessWidget {
                     title: 'Committee',
                     icon: Icons.group,
                     color: AppColors.info,
-                    onTap: () {}, // Will be implemented in event details
+                    onTap: () => Navigator.pushNamed(context, '/organizer/committee'),
                   ),
                   _ActionCard(
                     title: 'Attendees',
                     icon: Icons.people,
                     color: AppColors.secondary,
-                    onTap: () {}, // Will be implemented in event details
+                    onTap: () => Navigator.pushNamed(context, '/organizer/attendees'),
                   ),
                 ],
               ),
@@ -225,21 +225,23 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.paddingM),
+        padding: const EdgeInsets.all(10.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: AppDimensions.iconL, color: color),
-            const SizedBox(height: AppDimensions.paddingS),
+            Icon(icon, size: 26, color: color),
+            const SizedBox(height: 4),
             Text(
               value,
               style: AppTextStyles.heading1.copyWith(color: color),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               title,
               style: AppTextStyles.bodySmall,
               textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

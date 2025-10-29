@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../../services/event_service.dart';
 import '../../services/ticket_service.dart';
 import '../../services/auth_service.dart';
@@ -24,6 +25,167 @@ class EventDetailsScreen extends StatefulWidget {
 
 class _EventDetailsScreenState extends State<EventDetailsScreen> {
   bool _isRSVPing = false;
+
+  void _showTicketQRCode(BuildContext context, TicketModel ticket, String eventTitle) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.75,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppDimensions.radiusXL),
+          ),
+        ),
+        child: Column(
+          children: [
+            // Handle bar
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: AppDimensions.paddingM),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.textHint,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.all(AppDimensions.paddingL),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.confirmation_number,
+                    size: 48,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(height: AppDimensions.paddingM),
+                  Text(
+                    'Your Ticket',
+                    style: AppTextStyles.heading2,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDimensions.paddingS),
+                  Text(
+                    eventTitle,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDimensions.paddingXL),
+
+                  // QR Code
+                  Container(
+                    padding: const EdgeInsets.all(AppDimensions.paddingL),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusL),
+                      border: Border.all(color: Colors.grey.shade300, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: QrImageView(
+                      data: ticket.qrCode,
+                      version: QrVersions.auto,
+                      size: 220,
+                      backgroundColor: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: AppDimensions.paddingXL),
+
+                  // Status Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.paddingM,
+                      vertical: AppDimensions.paddingS,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(ticket.status).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _getStatusIcon(ticket.status),
+                          color: _getStatusColor(ticket.status),
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppDimensions.paddingS),
+                        Text(
+                          _getStatusText(ticket.status),
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: _getStatusColor(ticket.status),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppDimensions.paddingL),
+
+                  Text(
+                    'Show this QR code at the event entrance',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _getStatusColor(TicketStatus status) {
+    switch (status) {
+      case TicketStatus.pending:
+        return AppColors.warning;
+      case TicketStatus.confirmed:
+        return AppColors.success;
+      case TicketStatus.cancelled:
+        return AppColors.error;
+      case TicketStatus.checkedIn:
+        return AppColors.info;
+    }
+  }
+
+  IconData _getStatusIcon(TicketStatus status) {
+    switch (status) {
+      case TicketStatus.pending:
+        return Icons.pending;
+      case TicketStatus.confirmed:
+        return Icons.check_circle;
+      case TicketStatus.cancelled:
+        return Icons.cancel;
+      case TicketStatus.checkedIn:
+        return Icons.login;
+    }
+  }
+
+  String _getStatusText(TicketStatus status) {
+    switch (status) {
+      case TicketStatus.pending:
+        return 'Pending Payment';
+      case TicketStatus.confirmed:
+        return 'Confirmed';
+      case TicketStatus.cancelled:
+        return 'Cancelled';
+      case TicketStatus.checkedIn:
+        return 'Checked In';
+    }
+  }
 
   Future<void> _handleRSVP(BuildContext context, EventModel event) async {
     final authService = context.read<AuthService>();
@@ -333,14 +495,42 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ),
                       child: SafeArea(
                         child: hasTicket
-                            ? ElevatedButton.icon(
-                                onPressed: null,
-                                icon: const Icon(Icons.check_circle),
-                                label: const Text('Already Registered'),
-                                style: ElevatedButton.styleFrom(
-                                  minimumSize: const Size(double.infinity, 50),
-                                  backgroundColor: AppColors.success,
-                                ),
+                            ? Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: ElevatedButton.icon(
+                                      onPressed: null,
+                                      icon: const Icon(Icons.check_circle, size: 20),
+                                      label: const Text(
+                                        'Registered',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        minimumSize: const Size(0, 50),
+                                        backgroundColor: AppColors.success,
+                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppDimensions.paddingS),
+                                  Expanded(
+                                    flex: 1,
+                                    child: ElevatedButton.icon(
+                                      onPressed: () => _showTicketQRCode(
+                                        context,
+                                        ticketSnapshot.data!,
+                                        event.title,
+                                      ),
+                                      icon: const Icon(Icons.qr_code_2, size: 20),
+                                      label: const Text('QR'),
+                                      style: ElevatedButton.styleFrom(
+                                        minimumSize: const Size(0, 50),
+                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               )
                             : ElevatedButton(
                                 onPressed: _isRSVPing || event.isFull

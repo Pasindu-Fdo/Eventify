@@ -78,6 +78,19 @@ class OrganizerEventDetailsScreen extends StatelessWidget {
               ),
             ],
           ),
+          floatingActionButton: event.status == EventStatus.approved
+              ? FloatingActionButton.extended(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/organizer/qr-scanner',
+                      arguments: event.id,
+                    );
+                  },
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: const Text('Scan QR'),
+                )
+              : null,
         );
       },
     );
@@ -273,8 +286,10 @@ class _ActionButtons extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () {
                 // Navigate to attendees screen
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Attendees feature coming soon')),
+                Navigator.pushNamed(
+                  context,
+                  '/organizer/attendees',
+                  arguments: event.id,
                 );
               },
               icon: const Icon(Icons.people),
@@ -287,8 +302,10 @@ class _ActionButtons extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () {
                 // Navigate to gallery
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Gallery feature coming soon')),
+                Navigator.pushNamed(
+                  context,
+                  '/organizer/gallery',
+                  arguments: event.id,
                 );
               },
               icon: const Icon(Icons.photo_library),
@@ -317,12 +334,27 @@ class _CommitteeSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Committee Members', style: AppTextStyles.heading3),
-            TextButton.icon(
-              onPressed: () {
-                _showAddMemberDialog(context, committeeService);
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Add'),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/organizer/committee',
+                      arguments: eventId,
+                    );
+                  },
+                  icon: const Icon(Icons.visibility),
+                  label: const Text('View All'),
+                ),
+                TextButton.icon(
+                  onPressed: () {
+                    _showAddMemberDialog(context, committeeService);
+                  },
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add'),
+                ),
+              ],
             ),
           ],
         ),

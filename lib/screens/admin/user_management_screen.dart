@@ -173,29 +173,12 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         if (context.mounted) {
           Navigator.pop(context); // Close loading
           
-          // Show success dialog with important note
-          showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('User Added Successfully'),
-              content: const Text(
-                'User has been created successfully.\n\n'
-                'Note: You have been signed out and need to log in again. '
-                'This is a limitation when creating users from the client app.',
-              ),
-              actions: [
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    // Navigate to login
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/login',
-                      (route) => false,
-                    );
-                  },
-                  child: const Text('OK'),
-                ),
-              ],
+          // Show success message
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('User created successfully'),
+              backgroundColor: AppColors.success,
+              duration: Duration(seconds: 2),
             ),
           );
         }

@@ -34,7 +34,7 @@ class MyTicketsScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.8,
+        height: MediaQuery.of(context).size.height * 0.75,
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(
@@ -54,84 +54,86 @@ class MyTicketsScreen extends StatelessWidget {
               ),
             ),
 
-            Padding(
-              padding: const EdgeInsets.all(AppDimensions.paddingL),
-              child: Column(
-                children: [
-                  Text(
-                    ticket.eventTitle,
-                    style: AppTextStyles.heading2,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimensions.paddingL),
-
-                  // QR Code
-                  Container(
-                    padding: const EdgeInsets.all(AppDimensions.paddingL),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusL),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          spreadRadius: 2,
-                        ),
-                      ],
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppDimensions.paddingL),
+                child: Column(
+                  children: [
+                    Text(
+                      ticket.eventTitle,
+                      style: AppTextStyles.heading2,
+                      textAlign: TextAlign.center,
                     ),
-                    child: QrImageView(
-                      data: ticket.qrCode,
-                      version: QrVersions.auto,
-                      size: 250,
-                      backgroundColor: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingL),
+                    const SizedBox(height: AppDimensions.paddingL),
 
-                  // Ticket Details
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppDimensions.paddingM),
-                      child: Column(
-                        children: [
-                          _InfoRow(
-                            icon: Icons.person,
-                            label: 'Name',
-                            value: ticket.userName,
-                          ),
-                          const Divider(),
-                          _InfoRow(
-                            icon: Icons.email,
-                            label: 'Email',
-                            value: ticket.userEmail,
-                          ),
-                          const Divider(),
-                          _InfoRow(
-                            icon: Icons.confirmation_number,
-                            label: 'Ticket ID',
-                            value: ticket.id,
-                          ),
-                          const Divider(),
-                          _InfoRow(
-                            icon: Icons.info_outline,
-                            label: 'Status',
-                            value: _getStatusText(ticket.status),
-                            valueColor: _getStatusColor(ticket.status),
+                    // QR Code
+                    Container(
+                      padding: const EdgeInsets.all(AppDimensions.paddingL),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusL),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            spreadRadius: 2,
                           ),
                         ],
                       ),
+                      child: QrImageView(
+                        data: ticket.qrCode,
+                        version: QrVersions.auto,
+                        size: 220,
+                        backgroundColor: Colors.white,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: AppDimensions.paddingL),
 
-                  const SizedBox(height: AppDimensions.paddingL),
-                  Text(
-                    'Show this QR code at the event entrance',
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
+                    // Ticket Details
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppDimensions.paddingM),
+                        child: Column(
+                          children: [
+                            _InfoRow(
+                              icon: Icons.person,
+                              label: 'Name',
+                              value: ticket.userName,
+                            ),
+                            const Divider(),
+                            _InfoRow(
+                              icon: Icons.email,
+                              label: 'Email',
+                              value: ticket.userEmail,
+                            ),
+                            const Divider(),
+                            _InfoRow(
+                              icon: Icons.confirmation_number,
+                              label: 'Ticket ID',
+                              value: ticket.id,
+                            ),
+                            const Divider(),
+                            _InfoRow(
+                              icon: Icons.info_outline,
+                              label: 'Status',
+                              value: _getStatusText(ticket.status),
+                              valueColor: _getStatusColor(ticket.status),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+
+                    const SizedBox(height: AppDimensions.paddingM),
+                    Text(
+                      'Show this QR code at the event entrance',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

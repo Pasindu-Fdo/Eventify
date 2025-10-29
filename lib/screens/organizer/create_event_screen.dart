@@ -267,8 +267,24 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     stream: categoryService.streamActiveCategories(),
                     builder: (context, snapshot) {
                       final categories = snapshot.data ?? [];
+                      
+                      // Ensure selected category is in the list or set to null
+                      CategoryModel? validatedSelection = _selectedCategory;
+                      if (validatedSelection != null && 
+                          !categories.any((cat) => cat.id == validatedSelection!.id)) {
+                        validatedSelection = null;
+                        // Update the state if needed
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (_selectedCategory != null) {
+                            setState(() {
+                              _selectedCategory = null;
+                            });
+                          }
+                        });
+                      }
+                      
                       return DropdownButtonFormField<CategoryModel>(
-                        value: _selectedCategory,
+                        value: validatedSelection,
                         decoration: const InputDecoration(
                           labelText: 'Category *',
                           border: OutlineInputBorder(),
