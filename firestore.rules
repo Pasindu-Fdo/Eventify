@@ -1,0 +1,146 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && getUserData().role == 'admin';
+    }
+    
+    function isOrganizer() {
+      return isSignedIn() && getUserData().role == 'organizer';
+    }
+    
+    function isUser() {
+      return isSignedIn() && getUserData().role == 'user';
+    }
+    
+    function isEventOrganizer(eventId) {
+      return isSignedIn() && get(/databases/$(database)/documents/events/$(eventId)).data.organizerId == request.auth.uid;
+    }
+    
+    function isCommitteeMember(eventId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/committee/$(request.auth.uid + '_' + eventId));
+    }
+    
+    function canAccessEvent(eventId) {
+      return isAdmin() || isEventOrganizer(eventId) || isCommitteeMember(eventId);
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow delete: if isAdmin();
+    }
+    
+    // Categories collection
+    match /categories/{categoryId} {
+      allow read: if true; // Public read
+      allow write: if isAdmin();
+    }
+    
+    // Events collection
+    match /events/{eventId} {
+      allow read: if true; // Public read for browsing
+      allow create: if isSignedIn() && (isOrganizer() || isAdmin());
+      allow update: if isSignedIn() && (isAdmin() || isEventOrganizer(eventId));
+      allow delete: if isSignedIn() && (isAdmin() || isEventOrganizer(eventId));
+    }
+    
+    // Tickets collection
+    match /tickets/{ticketId} {
+      allow read: if isSignedIn() && (
+        isAdmin() || 
+        resource.data.userId == request.auth.uid ||
+        isEventOrganizer(resource.data.eventId) ||
+        isCommitteeMember(resource.data.eventId)
+      );
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        resource.data.userId == request.auth.uid ||
+        isEventOrganizer(resource.data.eventId) ||
+        isCommitteeMember(resource.data.eventId)
+      );
+      allow delete: if isAdmin() || isEventOrganizer(resource.data.eventId);
+    }
+    
+    // Committee collection - NEW
+    match /committee/{committeeId} {
+      // Read: Admins, event organizers, or committee members of the same event
+      allow read: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(resource.data.eventId)
+      );
+      
+      // Create: Only admins and event organizers
+      allow create: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(request.resource.data.eventId)
+      );
+      
+      // Update: Only admins and event organizers
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(resource.data.eventId)
+      );
+      
+      // Delete: Only admins and event organizers
+      allow delete: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(resource.data.eventId)
+      );
+    }
+    
+    // Gallery collection
+    match /gallery/{galleryId} {
+      allow read: if true; // Public read
+      allow create: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(request.resource.data.eventId) ||
+        isCommitteeMember(request.resource.data.eventId)
+      );
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(resource.data.eventId) ||
+        isCommitteeMember(resource.data.eventId)
+      );
+      allow delete: if isSignedIn() && (
+        isAdmin() || 
+        isEventOrganizer(resource.data.eventId)
+      );
+    }
+    
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && (
+        isAdmin() || 
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        resource.data.userId == request.auth.uid
+      );
+      allow delete: if isSignedIn() && (
+        isAdmin() || 
+        resource.data.userId == request.auth.uid
+      );
+    }
+    
+    // Default: deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

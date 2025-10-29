@@ -1,1 +1,29 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"eventify-test-981d6","appId":"1:879588375259:android:8a2c8c5704b3cddee82afe","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"eventify-test-981d6","configurations":{"android":"1:879588375259:android:8a2c8c5704b3cddee82afe","ios":"1:879588375259:ios:d3362d558ba82076e82afe","macos":"1:879588375259:ios:d3362d558ba82076e82afe","web":"1:879588375259:web:af878a065e1a9c8fe82afe","windows":"1:879588375259:web:66467eeae7dcdd89e82afe"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "eventify-test-981d6",
+          "appId": "1:879588375259:android:8a2c8c5704b3cddee82afe",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "eventify-test-981d6",
+          "configurations": {
+            "android": "1:879588375259:android:8a2c8c5704b3cddee82afe",
+            "ios": "1:879588375259:ios:d3362d558ba82076e82afe",
+            "macos": "1:879588375259:ios:d3362d558ba82076e82afe",
+            "web": "1:879588375259:web:af878a065e1a9c8fe82afe",
+            "windows": "1:879588375259:web:66467eeae7dcdd89e82afe"
+          }
+        }
+      }
+    }
+  }
+}
