@@ -380,7 +380,7 @@ class _CommitteeSection extends StatelessWidget {
                 final member = members[index];
                 return ListTile(
                   leading: const Icon(Icons.person),
-                  title: Text(member.userId),
+                  title: Text(member.userName),
                   subtitle: Text(member.role.name),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete),

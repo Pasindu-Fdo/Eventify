@@ -309,15 +309,20 @@ class _StatChip extends StatelessWidget {
   }
 }
 
-class _AttendeeCard extends StatelessWidget {
+class _AttendeeCard extends StatefulWidget {
   final TicketModel ticket;
 
   const _AttendeeCard({required this.ticket});
 
   @override
+  State<_AttendeeCard> createState() => _AttendeeCardState();
+}
+
+class _AttendeeCardState extends State<_AttendeeCard> {
+  @override
   Widget build(BuildContext context) {
-    final statusColor = _getStatusColor(ticket.status);
-    final statusIcon = _getStatusIcon(ticket.status);
+    final statusColor = _getStatusColor(widget.ticket.status);
+    final statusIcon = _getStatusIcon(widget.ticket.status);
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -329,11 +334,11 @@ class _AttendeeCard extends StatelessWidget {
           backgroundColor: statusColor.withOpacity(0.2),
           child: Icon(statusIcon, color: statusColor),
         ),
-        title: Text(ticket.userName),
+        title: Text(widget.ticket.userName),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(ticket.userEmail),
+            Text(widget.ticket.userEmail),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -341,7 +346,7 @@ class _AttendeeCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    ticket.eventTitle,
+                    widget.ticket.eventTitle,
                     style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
                   ),
                 ),
@@ -357,7 +362,7 @@ class _AttendeeCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    ticket.status.name.toUpperCase(),
+                    widget.ticket.status.name.toUpperCase(),
                     style: AppTextStyles.bodySmall.copyWith(
                       color: statusColor,
                       fontWeight: FontWeight.bold,
@@ -367,17 +372,17 @@ class _AttendeeCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Purchased: ${DateTimeHelper.formatDate(ticket.purchaseDate)}',
+                    'Purchased: ${DateTimeHelper.formatDate(widget.ticket.purchaseDate)}',
                     style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
             ),
-            if (ticket.checkInDate != null) ...[
+            if (widget.ticket.checkInDate != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Checked in: ${DateTimeHelper.formatDateTime(ticket.checkInDate!)}',
+                'Checked in: ${DateTimeHelper.formatDateTime(widget.ticket.checkInDate!)}',
                 style: AppTextStyles.bodySmall.copyWith(color: AppColors.success),
               ),
             ],
@@ -395,7 +400,7 @@ class _AttendeeCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (ticket.status != TicketStatus.checkedIn)
+            if (widget.ticket.status != TicketStatus.checkedIn)
               const PopupMenuItem(
                 value: 'checkin',
                 child: Row(
@@ -406,7 +411,7 @@ class _AttendeeCard extends StatelessWidget {
                   ],
                 ),
               ),
-            if (ticket.status != TicketStatus.cancelled)
+            if (widget.ticket.status != TicketStatus.cancelled)
               const PopupMenuItem(
                 value: 'cancel',
                 child: Row(
@@ -418,7 +423,7 @@ class _AttendeeCard extends StatelessWidget {
                 ),
               ),
           ],
-          onSelected: (value) => _handleAction(context, value.toString(), ticket),
+          onSelected: (value) => _handleAction(context, value.toString(), widget.ticket),
         ),
       ),
     );
@@ -531,12 +536,15 @@ class _AttendeeCard extends StatelessWidget {
     final authService = Provider.of<AuthService>(context, listen: false);
     final currentUser = authService.currentUser;
     
+    // Find the card's state and set loading
     try {
       await ticketService.checkInTicket(ticket.id, currentUser?.uid ?? 'unknown');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Attendee checked in successfully')),
         );
+        // Add small delay to ensure Firestore listener propagates
+        await Future.delayed(const Duration(milliseconds: 500));
       }
     } catch (e) {
       if (context.mounted) {
@@ -573,6 +581,8 @@ class _AttendeeCard extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Ticket cancelled successfully')),
           );
+          // Add small delay to ensure Firestore listener propagates
+          await Future.delayed(const Duration(milliseconds: 500));
         }
       } catch (e) {
         if (context.mounted) {

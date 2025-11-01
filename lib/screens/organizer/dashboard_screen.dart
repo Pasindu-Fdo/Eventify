@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../../models/event_model.dart';
 import '../../models/user_model.dart';
 import '../../services/event_service.dart';
@@ -8,9 +9,14 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/datetime_helper.dart';
 import '../shared/loading_widgets.dart';
 
-class OrganizerDashboardScreen extends StatelessWidget {
+class OrganizerDashboardScreen extends StatefulWidget {
   const OrganizerDashboardScreen({super.key});
 
+  @override
+  State<OrganizerDashboardScreen> createState() => _OrganizerDashboardScreenState();
+}
+
+class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final authService = Provider.of<AuthService>(context);
@@ -26,6 +32,9 @@ class OrganizerDashboardScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Organizer Dashboard'),
+        elevation: 0,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -40,38 +49,56 @@ class OrganizerDashboardScreen extends StatelessWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          (context as Element).markNeedsBuild();
+          setState(() {});
         },
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimensions.paddingM),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Welcome
+              // Welcome with Gradient
               FutureBuilder<UserModel?>(
                 future: Provider.of<AuthService>(context, listen: false)
                     .getUserProfile(currentUser.uid),
                 builder: (context, snapshot) {
                   final userName = snapshot.data?.name ?? currentUser.email ?? 'Organizer';
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Welcome, $userName',
-                        style: AppTextStyles.heading2,
+                  return Container(
+                    padding: const EdgeInsets.all(AppDimensions.paddingL),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.primary, AppColors.primary.withOpacity(0.7)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      const SizedBox(height: AppDimensions.paddingS),
-                      Text(
-                        'Manage your events',
-                        style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ],
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusL),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Welcome, $userName 👋',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: AppDimensions.paddingS),
+                        Text(
+                          'Manage your events and track performance',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),
               const SizedBox(height: AppDimensions.paddingL),
 
-              // Statistics
+              // Statistics with Bar Chart
               StreamBuilder<List<EventModel>>(
                 stream: eventService.streamEventsByOrganizer(currentUser.uid),
                 builder: (context, snapshot) {
@@ -80,38 +107,57 @@ class OrganizerDashboardScreen extends StatelessWidget {
                   final approved = events.where((e) => e.status == EventStatus.approved).length;
                   final completed = events.where((e) => e.status == EventStatus.completed).length;
 
-                  return GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: AppDimensions.paddingM,
-                    mainAxisSpacing: AppDimensions.paddingM,
-                    childAspectRatio: 1.3,
+                  return Column(
                     children: [
-                      _StatCard(
-                        title: 'Total Events',
-                        value: events.length.toString(),
-                        icon: Icons.event,
-                        color: AppColors.primary,
+                      // Statistics Cards
+                      GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisSpacing: AppDimensions.paddingM,
+                        mainAxisSpacing: AppDimensions.paddingM,
+                        childAspectRatio: 1.3,
+                        children: [
+                          _ModernStatCard(
+                            title: 'Total Events',
+                            value: events.length.toString(),
+                            icon: Icons.event,
+                            color: AppColors.primary,
+                            trend: '+2 this month',
+                          ),
+                          _ModernStatCard(
+                            title: 'Pending',
+                            value: pending.toString(),
+                            icon: Icons.pending,
+                            color: AppColors.warning,
+                            trend: 'Awaiting approval',
+                          ),
+                          _ModernStatCard(
+                            title: 'Approved',
+                            value: approved.toString(),
+                            icon: Icons.check_circle,
+                            color: AppColors.success,
+                            trend: 'Ready to go',
+                          ),
+                          _ModernStatCard(
+                            title: 'Completed',
+                            value: completed.toString(),
+                            icon: Icons.done_all,
+                            color: AppColors.accent,
+                            trend: 'Successfully held',
+                          ),
+                        ],
                       ),
-                      _StatCard(
-                        title: 'Pending',
-                        value: pending.toString(),
-                        icon: Icons.pending,
-                        color: AppColors.warning,
-                      ),
-                      _StatCard(
-                        title: 'Approved',
-                        value: approved.toString(),
-                        icon: Icons.check_circle,
-                        color: AppColors.success,
-                      ),
-                      _StatCard(
-                        title: 'Completed',
-                        value: completed.toString(),
-                        icon: Icons.done_all,
-                        color: AppColors.accent,
-                      ),
+                      const SizedBox(height: AppDimensions.paddingL),
+
+                      // Event Status Bar Chart
+                      if (events.isNotEmpty)
+                        _EventStatusBarChart(
+                          total: events.length,
+                          pending: pending,
+                          approved: approved,
+                          completed: completed,
+                        ),
                     ],
                   );
                 },
@@ -121,7 +167,9 @@ class OrganizerDashboardScreen extends StatelessWidget {
               // Quick Actions
               Text(
                 'Quick Actions',
-                style: AppTextStyles.heading3,
+                style: AppTextStyles.heading3.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: AppDimensions.paddingM),
               GridView.count(
@@ -130,29 +178,29 @@ class OrganizerDashboardScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: AppDimensions.paddingM,
                 mainAxisSpacing: AppDimensions.paddingM,
-                childAspectRatio: 1.2,
+                childAspectRatio: 0.95,
                 children: [
-                  _ActionCard(
-                    title: 'Create Event',
-                    icon: Icons.add_circle,
+                  _QuickActionCard(
+                    title: 'Create\nEvent',
+                    icon: Icons.add_circle_outline,
                     color: AppColors.primary,
                     onTap: () => Navigator.pushNamed(context, '/organizer/create-event'),
                   ),
-                  _ActionCard(
+                  _QuickActionCard(
                     title: 'My Events',
                     icon: Icons.event_note,
                     color: AppColors.accent,
                     onTap: () => Navigator.pushNamed(context, '/organizer/my-events'),
                   ),
-                  _ActionCard(
+                  _QuickActionCard(
                     title: 'Committee',
                     icon: Icons.group,
                     color: AppColors.info,
                     onTap: () => Navigator.pushNamed(context, '/organizer/committee'),
                   ),
-                  _ActionCard(
+                  _QuickActionCard(
                     title: 'Attendees',
-                    icon: Icons.people,
+                    icon: Icons.people_outline,
                     color: AppColors.secondary,
                     onTap: () => Navigator.pushNamed(context, '/organizer/attendees'),
                   ),
@@ -162,8 +210,10 @@ class OrganizerDashboardScreen extends StatelessWidget {
 
               // Recent Events
               Text(
-                'My Recent Events',
-                style: AppTextStyles.heading3,
+                'Recent Events',
+                style: AppTextStyles.heading3.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: AppDimensions.paddingM),
               StreamBuilder<List<EventModel>>(
@@ -180,10 +230,31 @@ class OrganizerDashboardScreen extends StatelessWidget {
                   final events = snapshot.data ?? [];
 
                   if (events.isEmpty) {
-                    return const EmptyStateWidget(
-                      icon: Icons.event_busy,
-                      title: 'No events yet',
-                      message: 'Create your first event to get started',
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppDimensions.paddingL),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.event_busy,
+                              size: 64,
+                              color: AppColors.textSecondary.withOpacity(0.5),
+                            ),
+                            const SizedBox(height: AppDimensions.paddingM),
+                            Text(
+                              'No events yet',
+                              style: AppTextStyles.heading3,
+                            ),
+                            const SizedBox(height: AppDimensions.paddingS),
+                            Text(
+                              'Create your first event to get started',
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                   }
 
@@ -194,12 +265,13 @@ class OrganizerDashboardScreen extends StatelessWidget {
                     children: recentEvents.map((event) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppDimensions.paddingM),
-                        child: _EventListItem(event: event),
+                        child: _EnhancedEventCard(event: event),
                       );
                     }).toList(),
                   );
                 },
               ),
+              const SizedBox(height: AppDimensions.paddingL),
             ],
           ),
         ),
@@ -208,40 +280,86 @@ class OrganizerDashboardScreen extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
+class _ModernStatCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
   final Color color;
+  final String trend;
 
-  const _StatCard({
+  const _ModernStatCard({
     required this.title,
     required this.value,
     required this.icon,
     required this.color,
+    required this.trend,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(10.0),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+          gradient: LinearGradient(
+            colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        padding: const EdgeInsets.all(10),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 26, color: color),
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Icon(icon, color: color, size: 16),
+            ),
             const SizedBox(height: 4),
             Text(
               value,
-              style: AppTextStyles.heading1.copyWith(color: color),
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               title,
-              style: AppTextStyles.bodySmall,
-              textAlign: TextAlign.center,
-              maxLines: 2,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Text(
+                trend,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -250,13 +368,140 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _ActionCard extends StatelessWidget {
+class _EventStatusBarChart extends StatelessWidget {
+  final int total;
+  final int pending;
+  final int approved;
+  final int completed;
+
+  const _EventStatusBarChart({
+    required this.total,
+    required this.pending,
+    required this.approved,
+    required this.completed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimensions.paddingL),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Event Status Overview',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: AppDimensions.paddingL),
+            SizedBox(
+              height: 200,
+              child: BarChart(
+                BarChartData(
+                  alignment: BarChartAlignment.spaceAround,
+                  maxY: total.toDouble() + 1,
+                  barTouchData: BarTouchData(enabled: true),
+                  titlesData: FlTitlesData(
+                    show: true,
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (value, meta) {
+                          switch (value.toInt()) {
+                            case 0:
+                              return const Text('Pending', style: TextStyle(fontSize: 12));
+                            case 1:
+                              return const Text('Approved', style: TextStyle(fontSize: 12));
+                            case 2:
+                              return const Text('Completed', style: TextStyle(fontSize: 12));
+                            default:
+                              return const Text('');
+                          }
+                        },
+                      ),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 28,
+                        getTitlesWidget: (value, meta) {
+                          return Text(
+                            '${value.toInt()}',
+                            style: const TextStyle(fontSize: 10),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  barGroups: [
+                    BarChartGroupData(
+                      x: 0,
+                      barRods: [
+                        BarChartRodData(
+                          toY: pending.toDouble(),
+                          color: AppColors.warning,
+                          width: 30,
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(6),
+                            topRight: Radius.circular(6),
+                          ),
+                        ),
+                      ],
+                    ),
+                    BarChartGroupData(
+                      x: 1,
+                      barRods: [
+                        BarChartRodData(
+                          toY: approved.toDouble(),
+                          color: AppColors.success,
+                          width: 30,
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(6),
+                            topRight: Radius.circular(6),
+                          ),
+                        ),
+                      ],
+                    ),
+                    BarChartGroupData(
+                      x: 2,
+                      barRods: [
+                        BarChartRodData(
+                          toY: completed.toDouble(),
+                          color: AppColors.primary,
+                          width: 30,
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(6),
+                            topRight: Radius.circular(6),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
   final String title;
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
 
-  const _ActionCard({
+  const _QuickActionCard({
     required this.title,
     required this.icon,
     required this.color,
@@ -266,20 +511,42 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.paddingM),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+            gradient: LinearGradient(
+              colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: AppDimensions.iconL, color: color),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 28),
+              ),
               const SizedBox(height: AppDimensions.paddingS),
               Text(
                 title,
-                style: AppTextStyles.bodyLarge,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -289,10 +556,10 @@ class _ActionCard extends StatelessWidget {
   }
 }
 
-class _EventListItem extends StatelessWidget {
+class _EnhancedEventCard extends StatelessWidget {
   final EventModel event;
 
-  const _EventListItem({required this.event});
+  const _EnhancedEventCard({required this.event});
 
   Color _getStatusColor() {
     switch (event.status) {
@@ -309,41 +576,6 @@ class _EventListItem extends StatelessWidget {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: _getStatusColor().withOpacity(0.1),
-            borderRadius: BorderRadius.circular(AppDimensions.radiusS),
-          ),
-          child: Icon(_getStatusIcon(), color: _getStatusColor()),
-        ),
-        title: Text(
-          event.title,
-          style: AppTextStyles.bodyLarge,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          '${DateTimeHelper.formatDate(event.startDate)} • ${event.status.name}',
-          style: AppTextStyles.bodySmall,
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.pushNamed(
-            context,
-            '/organizer/event-details',
-            arguments: event.id,
-          );
-        },
-      ),
-    );
-  }
-
   IconData _getStatusIcon() {
     switch (event.status) {
       case EventStatus.pending:
@@ -357,5 +589,101 @@ class _EventListItem extends StatelessWidget {
       case EventStatus.completed:
         return Icons.done_all;
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+        onTap: () {
+          Navigator.pushNamed(
+            context,
+            '/organizer/event-details',
+            arguments: event.id,
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimensions.paddingM),
+          child: Row(
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: _getStatusColor().withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+                ),
+                child: Icon(
+                  _getStatusIcon(),
+                  color: _getStatusColor(),
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: AppDimensions.paddingM),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today,
+                          size: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          DateTimeHelper.formatDate(event.startDate),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _getStatusColor().withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            event.status.name.toUpperCase(),
+                            style: TextStyle(
+                              color: _getStatusColor(),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

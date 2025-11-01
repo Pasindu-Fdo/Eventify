@@ -38,9 +38,34 @@ class _AddCommitteeMemberScreenState extends State<AddCommitteeMemberScreen> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    // Initialize with default permissions for the default role
+    _selectedPermissions = _getDefaultPermissions(_selectedRole);
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Get default permissions based on role
+  List<String> _getDefaultPermissions(CommitteeRole role) {
+    switch (role) {
+      case CommitteeRole.coOrganizer:
+        return ['view', 'edit', 'view_attendees', 'checkin', 'manage_committee'];
+      case CommitteeRole.registration:
+        return ['view', 'view_attendees', 'checkin'];
+      case CommitteeRole.media:
+        return ['view', 'view_attendees'];
+      case CommitteeRole.finance:
+        return ['view', 'view_attendees', 'edit'];
+      case CommitteeRole.marketing:
+        return ['view', 'edit'];
+      case CommitteeRole.logistics:
+        return ['view', 'view_attendees', 'checkin'];
+    }
   }
 
   Future<void> _searchUsers(String query) async {
@@ -327,7 +352,11 @@ class _AddCommitteeMemberScreenState extends State<AddCommitteeMemberScreen> {
                 }).toList(),
                 onChanged: (value) {
                   if (value != null) {
-                    setState(() => _selectedRole = value);
+                    setState(() {
+                      _selectedRole = value;
+                      // Auto-set permissions based on role
+                      _selectedPermissions = _getDefaultPermissions(value);
+                    });
                   }
                 },
               ),
