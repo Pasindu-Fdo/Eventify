@@ -293,13 +293,6 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
     );
   }
 
-  void _showAddMemberDialog(BuildContext context, CommitteeService committeeService, String eventId) {
-    // This would show a dialog to add a new committee member
-    // Implementation simplified for now
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add committee member feature coming soon')),
-    );
-  }
 }
 
 class _CommitteeCard extends StatelessWidget {

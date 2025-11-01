@@ -303,7 +303,7 @@ class _AddCommitteeMemberScreenState extends State<AddCommitteeMemberScreen> {
                 child: Padding(
                   padding: EdgeInsets.all(AppDimensions.paddingL),
                   child: Text(
-                    'No users found. Only regular users can be added as committee members.',
+                    'No approved users found. Users must be approved by admin and have a regular user role to be added as committee members.',
                     textAlign: TextAlign.center,
                   ),
                 ),

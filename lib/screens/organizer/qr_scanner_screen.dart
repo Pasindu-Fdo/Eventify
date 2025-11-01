@@ -154,7 +154,9 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
       // Check if already checked in
       if (ticket.status == TicketStatus.checkedIn) {
-        _showWarning('Already checked in', ticket);
+        if (mounted) {
+          await _showWarning('Already checked in', ticket);
+        }
         return;
       }
 
@@ -167,8 +169,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       // Check in the ticket
       await ticketService.checkInTicket(ticket.id, currentUser.uid);
 
-      // Show success
-      _showSuccess(ticket);
+      // Show success and keep processing flag true until dialog is dismissed
+      if (mounted) {
+        await _showSuccess(ticket);
+      }
 
     } catch (e) {
       _showError('Error processing ticket: $e');
@@ -177,8 +181,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     }
   }
 
-  void _showSuccess(TicketModel ticket) {
-    showDialog(
+  Future<void> _showSuccess(TicketModel ticket) async {
+    return showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -222,8 +226,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
 
-  void _showWarning(String message, TicketModel ticket) {
-    showDialog(
+  Future<void> _showWarning(String message, TicketModel ticket) async {
+    return showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.warning,
