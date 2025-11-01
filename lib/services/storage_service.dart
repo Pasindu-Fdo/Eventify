@@ -51,12 +51,13 @@ class StorageService {
   }
 
   // Upload gallery image
-  Future<String> uploadGalleryImage(File file, String eventId) async {
+  Future<String> uploadGalleryImage(XFile file, String eventId) async {
     try {
       final fileName = 'gallery_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final ref = _storage.ref().child('events/gallery/$eventId/$fileName');
       
-      final uploadTask = ref.putFile(file);
+      final fileBytes = await file.readAsBytes();
+      final uploadTask = ref.putData(fileBytes);
       final snapshot = await uploadTask.whenComplete(() {});
       
       return await snapshot.ref.getDownloadURL();

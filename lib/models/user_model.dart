@@ -7,6 +7,12 @@ enum UserRole {
   committee,
 }
 
+enum UserApprovalStatus {
+  pending,
+  approved,
+  rejected,
+}
+
 extension UserRoleExtension on UserRole {
   String get name {
     switch (this) {
@@ -29,6 +35,7 @@ class UserModel {
   final String phone;
   final String? profilePhotoUrl;
   final UserRole role;
+  final UserApprovalStatus approvalStatus;
   final bool isActive;
   final DateTime createdAt;
 
@@ -39,6 +46,7 @@ class UserModel {
     required this.phone,
     this.profilePhotoUrl,
     required this.role,
+    this.approvalStatus = UserApprovalStatus.pending,
     this.isActive = true,
     required this.createdAt,
   });
@@ -55,6 +63,10 @@ class UserModel {
         (e) => e.toString() == 'UserRole.${data['role']}',
         orElse: () => UserRole.user,
       ),
+      approvalStatus: UserApprovalStatus.values.firstWhere(
+        (e) => e.toString() == 'UserApprovalStatus.${data['approvalStatus']}',
+        orElse: () => UserApprovalStatus.pending,
+      ),
       isActive: data['isActive'] ?? true,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -67,6 +79,7 @@ class UserModel {
       'phone': phone,
       'profilePhotoUrl': profilePhotoUrl,
       'role': role.toString().split('.').last,
+      'approvalStatus': approvalStatus.toString().split('.').last,
       'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
     };
@@ -79,6 +92,7 @@ class UserModel {
     String? phone,
     String? profilePhotoUrl,
     UserRole? role,
+    UserApprovalStatus? approvalStatus,
     bool? isActive,
     DateTime? createdAt,
   }) {
@@ -89,6 +103,7 @@ class UserModel {
       phone: phone ?? this.phone,
       profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
       role: role ?? this.role,
+      approvalStatus: approvalStatus ?? this.approvalStatus,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
     );

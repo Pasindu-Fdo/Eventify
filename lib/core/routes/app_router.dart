@@ -7,6 +7,7 @@ import '../../screens/admin/event_management_screen.dart';
 import '../../screens/admin/user_management_screen.dart';
 import '../../screens/admin/category_management_screen.dart';
 import '../../screens/admin/reports_screen.dart';
+import '../../screens/admin/user_approval_screen.dart';
 import '../../screens/organizer/dashboard_screen.dart';
 import '../../screens/organizer/create_event_screen.dart';
 import '../../screens/organizer/my_events_screen.dart';
@@ -23,6 +24,7 @@ import '../../screens/user/event_details_screen.dart';
 import '../../screens/user/my_tickets_screen.dart';
 import '../../screens/user/notifications_screen.dart';
 import '../../screens/user/profile_screen.dart';
+import '../../screens/user/edit_profile_screen.dart';
 
 class AppRouter {
   // Route names
@@ -37,6 +39,7 @@ class AppRouter {
   static const String adminUsers = '/admin/users';
   static const String adminCategories = '/admin/categories';
   static const String adminReports = '/admin/reports';
+  static const String adminUserApprovals = '/admin/user-approvals';
   
   // Organizer routes
   static const String organizerDashboard = '/organizer/dashboard';
@@ -60,6 +63,7 @@ class AppRouter {
   static const String userMyTickets = '/user/my-tickets';
   static const String userNotifications = '/user/notifications';
   static const String userProfile = '/user/profile';
+  static const String userEditProfile = '/user/edit-profile';
   
   // Shared routes
   static const String eventDetails = '/event-details';
@@ -217,6 +221,12 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const NotificationsScreen());
       case userProfile:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case userEditProfile:
+        return MaterialPageRoute(builder: (_) => const EditProfileScreen());
+
+      // Admin approval routes
+      case adminUserApprovals:
+        return MaterialPageRoute(builder: (_) => const UserApprovalScreen());
 
       // Default/fallback
       default:

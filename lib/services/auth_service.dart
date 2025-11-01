@@ -19,10 +19,24 @@ class AuthService {
     required String password,
   }) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      final credential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
+
+      // Check user approval status
+      if (credential.user != null) {
+        final userProfile = await getUserProfile(credential.user!.uid);
+        if (userProfile != null) {
+          if (userProfile.approvalStatus == UserApprovalStatus.pending) {
+            throw 'Your account is pending admin approval. Please wait for approval before logging in.';
+          } else if (userProfile.approvalStatus == UserApprovalStatus.rejected) {
+            throw 'Your account has been rejected. Please contact support.';
+          }
+        }
+      }
+
+      return credential;
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
     }
@@ -225,6 +239,16 @@ class AuthService {
         .snapshots()
         .map((snapshot) =>
             snapshot.docs.map((doc) => UserModel.fromFirestore(doc)).toList());
+  }
+
+  // Get all users
+  Future<List<UserModel>> getAllUsers() async {
+    try {
+      final snapshot = await _firestore.collection('users').get();
+      return snapshot.docs.map((doc) => UserModel.fromFirestore(doc)).toList();
+    } catch (e) {
+      throw 'Failed to get all users: $e';
+    }
   }
 
   // Get users by role
