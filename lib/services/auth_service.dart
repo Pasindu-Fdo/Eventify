@@ -282,6 +282,7 @@ class AuthService {
       // Search by name (we'll filter in memory since Firestore doesn't support case-insensitive search well)
       final allSnapshot = await _firestore
           .collection('users')
+          .where('approvalStatus', isEqualTo: 'approved')  // Only approved users
           .limit(100)
           .get();
 
@@ -297,6 +298,7 @@ class AuthService {
       // Combine results and remove duplicates
       final emailMatches = emailSnapshot.docs
           .map((doc) => UserModel.fromFirestore(doc))
+          .where((user) => user.approvalStatus == UserApprovalStatus.approved)  // Only approved users
           .toList();
 
       final Set<String> seen = {};
