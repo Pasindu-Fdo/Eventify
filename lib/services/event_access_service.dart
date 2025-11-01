@@ -57,21 +57,13 @@ class EventAccessService {
       return true;
     }
 
-    // Check if user is the organizer
+    // Check if user is the organizer - ONLY organizers can edit events
     final event = await _getEvent(eventId);
     if (event != null && event.organizerId == userId) {
       return true;
     }
 
-    // Check if committee member has edit permission
-    final committeeMember = await _committeeService.getCommitteeMember(userId, eventId);
-    if (committeeMember != null && 
-        committeeMember.isActive && 
-        (committeeMember.permissions.contains('edit') || 
-         committeeMember.permissions.contains('manage_all'))) {
-      return true;
-    }
-
+    // Committee members CANNOT edit events, only the organizer can
     return false;
   }
 

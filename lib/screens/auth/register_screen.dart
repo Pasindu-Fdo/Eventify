@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../services/auth_service.dart';
-import '../../models/user_model.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/validators.dart';
 import '../../core/routes/app_router.dart';
@@ -51,7 +50,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       final authService = context.read<AuthService>();
-      final credential = await authService.registerWithEmailAndPassword(
+      await authService.registerWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
         displayName: _nameController.text.trim(),
@@ -60,8 +59,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
             : _phoneController.text.trim(),
       );
 
-      if (credential.user != null && mounted) {
-        AppRouter.navigateToDashboard(context, UserRole.user);
+      // Sign out immediately after registration to prevent auto-login
+      await authService.signOut();
+
+      if (mounted) {
+        // Show success message with approval info
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            title: const Text('Registration Successful!'),
+            content: const Text(
+              'Your account has been created successfully.\n\n'
+              'Please wait for admin approval before you can login. '
+              'You will receive a notification once your account is approved.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Close dialog
+                  Navigator.of(context).pushReplacementNamed(AppRouter.login);
+                },
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {

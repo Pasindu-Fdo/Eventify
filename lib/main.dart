@@ -9,6 +9,7 @@ import 'services/category_service.dart';
 import 'services/committee_service.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
+import 'services/gallery_service.dart';
 import 'core/constants/app_constants.dart';
 import 'core/routes/app_router.dart';
 
@@ -19,6 +20,12 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  
+  // Auto-update event statuses on app start
+  final eventService = EventService();
+  eventService.autoUpdateEventStatuses().catchError((e) {
+    print('Initial event status update failed: $e');
+  });
   
   runApp(const EventifyApp());
 }
@@ -37,6 +44,7 @@ class EventifyApp extends StatelessWidget {
         Provider<CommitteeService>(create: (_) => CommitteeService()),
         Provider<NotificationService>(create: (_) => NotificationService()),
         Provider<StorageService>(create: (_) => StorageService()),
+        Provider<GalleryService>(create: (_) => GalleryService()),
       ],
       child: MaterialApp(
         title: 'Eventify - Campus Event Manager',
@@ -78,7 +86,7 @@ class EventifyApp extends StatelessWidget {
             ),
           ),
         ),
-        initialRoute: AppRouter.login,
+        initialRoute: AppRouter.splash,
         onGenerateRoute: AppRouter.onGenerateRoute,
       ),
     );

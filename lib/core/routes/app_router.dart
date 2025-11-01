@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
+import '../../screens/auth/auth_wrapper.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/admin/dashboard_screen.dart';
@@ -21,6 +22,7 @@ import '../../screens/committee/dashboard_screen.dart';
 import '../../screens/committee/event_details_screen.dart';
 import '../../screens/user/home_screen.dart';
 import '../../screens/user/event_details_screen.dart';
+import '../../screens/user/gallery_screen.dart';
 import '../../screens/user/my_tickets_screen.dart';
 import '../../screens/user/notifications_screen.dart';
 import '../../screens/user/profile_screen.dart';
@@ -60,6 +62,7 @@ class AppRouter {
   // User routes
   static const String userHome = '/user/home';
   static const String userEventDetails = '/user/event-details';
+  static const String userGallery = '/user/gallery';
   static const String userMyTickets = '/user/my-tickets';
   static const String userNotifications = '/user/notifications';
   static const String userProfile = '/user/profile';
@@ -93,7 +96,11 @@ class AppRouter {
     } else if (route.startsWith('/organizer/')) {
       return role == UserRole.organizer || role == UserRole.admin;
     } else if (route.startsWith('/committee/')) {
-      return role == UserRole.committee || role == UserRole.organizer || role == UserRole.admin;
+      // Allow committee, organizer, admin, and regular users (who may have committee assignments)
+      return role == UserRole.committee || 
+             role == UserRole.organizer || 
+             role == UserRole.admin ||
+             role == UserRole.user; // Users can access if they have committee assignments
     } else if (route.startsWith('/user/')) {
       return true; // All authenticated users can access user routes
     }
@@ -134,7 +141,7 @@ class AppRouter {
     switch (settings.name) {
       // Auth routes
       case splash:
-        return MaterialPageRoute(builder: (_) => const LoginScreen()); // Using login as splash for now
+        return MaterialPageRoute(builder: (_) => const AuthWrapper());
       case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case register:
@@ -214,6 +221,11 @@ class AppRouter {
         final eventId = settings.arguments as String?;
         return MaterialPageRoute(
           builder: (_) => EventDetailsScreen(eventId: eventId ?? ''),
+        );
+      case userGallery:
+        final eventId = settings.arguments as String?;
+        return MaterialPageRoute(
+          builder: (_) => UserGalleryScreen(eventId: eventId ?? ''),
         );
       case userMyTickets:
         return MaterialPageRoute(builder: (_) => const MyTicketsScreen());

@@ -259,4 +259,50 @@ class EventService {
       throw 'Failed to decrement attendee count: $e';
     }
   }
+
+  // Auto-update event statuses based on dates
+  Future<void> autoUpdateEventStatuses() async {
+    try {
+      final now = DateTime.now();
+      
+      // Get all approved events that have ended but not marked as completed
+      final snapshot = await _firestore
+          .collection('events')
+          .where('status', isEqualTo: 'approved')
+          .where('endDate', isLessThan: Timestamp.fromDate(now))
+          .get();
+
+      // Update each to completed
+      final batch = _firestore.batch();
+      for (var doc in snapshot.docs) {
+        batch.update(doc.reference, {
+          'status': 'completed',
+          'updatedAt': Timestamp.fromDate(now),
+        });
+      }
+      
+      await batch.commit();
+    } catch (e) {
+      // Silent fail - this is a background task
+      print('Failed to auto-update event statuses: $e');
+    }
+  }
+
+  // Check and update single event status if needed
+  Future<void> checkAndUpdateEventStatus(String eventId) async {
+    try {
+      final event = await getEventById(eventId);
+      if (event == null) return;
+      
+      final now = DateTime.now();
+      
+      // If event has ended and is still approved, mark as completed
+      if (event.status == EventStatus.approved && now.isAfter(event.endDate)) {
+        await completeEvent(eventId);
+      }
+    } catch (e) {
+      // Silent fail
+      print('Failed to check event status: $e');
+    }
+  }
 }
