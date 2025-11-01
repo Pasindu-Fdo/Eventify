@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user owns the resource
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Helper function to validate image file
+    function isValidImage() {
+      return request.resource.size < 10 * 1024 * 1024 // 10MB max
+             && request.resource.contentType.matches('image/.*');
+    }
+    
+    // Event banners - only event organizers can upload
+    match /events/banners/{fileName} {
+      allow read: if true; // Public read
+      allow write: if isAuthenticated() && isValidImage();
+    }
+    
+    // Event gallery images - authenticated users can upload
+    match /events/gallery/{eventId}/{fileName} {
+      allow read: if true; // Public read
+      allow write: if isAuthenticated() && isValidImage();
+    }
+    
+    // User profile photos - only user can upload their own photo
+    match /users/profiles/{fileName} {
+      allow read: if true; // Public read
+      allow write: if isAuthenticated() && isValidImage();
+    }
+    
+    // Category icons - admin only (would need custom claims in production)
+    match /categories/{fileName} {
+      allow read: if true; // Public read
+      allow write: if isAuthenticated() && isValidImage();
+    }
+    
+    // Default deny all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

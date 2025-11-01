@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../services/event_service.dart';
 import '../../services/ticket_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/email_service.dart';
 import '../../models/event_model.dart';
 import '../../models/ticket_model.dart';
 import '../../core/constants/app_constants.dart';
@@ -191,6 +192,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     final authService = context.read<AuthService>();
     final ticketService = context.read<TicketService>();
     final eventService = context.read<EventService>();
+    final emailService = EmailService();  // Create email service instance
     
     final user = authService.currentUser;
     if (user == null) return;
@@ -239,7 +241,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         eventId: event.id,
         eventTitle: event.title,
         userId: user.uid,
-        userName:                           userProfile.name,
+        userName: userProfile.name,
         userEmail: userProfile.email,
         qrCode: qrCode,
         price: event.ticketPrice,
@@ -249,18 +251,32 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             : TicketStatus.pending,
       );
 
-      await ticketService.createTicket(ticket);
+      final ticketId = await ticketService.createTicket(ticket);
       await eventService.incrementAttendeeCount(event.id);
+
+      // Send ticket email to user
+      // Note: This requires Firebase Email Extension or Cloud Function setup
+      try {
+        await emailService.sendTicketEmail(
+          ticket: ticket.copyWith(id: ticketId),  // Use the created ticket ID
+          event: event,
+          user: userProfile,
+        );
+      } catch (emailError) {
+        // Log but don't fail the registration if email fails
+        print('Email sending failed: $emailError');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               event.ticketType == TicketType.free
-                  ? 'Successfully registered for event!'
-                  : 'Ticket purchased successfully!',
+                  ? 'Successfully registered! Check your email for ticket details.'
+                  : 'Ticket purchased! Check your email for confirmation.',
             ),
             backgroundColor: AppColors.success,
+            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -454,6 +470,28 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           }).toList(),
                         ),
                       ],
+
+                      // Gallery Button
+                      const SizedBox(height: AppDimensions.paddingL),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pushNamed(
+                              context,
+                              '/user/gallery',
+                              arguments: event.id,
+                            );
+                          },
+                          icon: const Icon(Icons.photo_library),
+                          label: const Text('View Event Gallery'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppDimensions.paddingM,
+                            ),
+                          ),
+                        ),
+                      ),
 
                       const SizedBox(height: 100), // Space for button
                     ],
