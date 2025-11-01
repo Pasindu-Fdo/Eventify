@@ -169,13 +169,21 @@ class _EventListView extends StatelessWidget {
   }
 }
 
-class _AdminEventCard extends StatelessWidget {
+class _AdminEventCard extends StatefulWidget {
   final EventModel event;
 
   const _AdminEventCard({required this.event});
 
+  @override
+  State<_AdminEventCard> createState() => _AdminEventCardState();
+}
+
+class _AdminEventCardState extends State<_AdminEventCard> {
+  bool _isApproving = false;
+  bool _isRejecting = false;
+
   Color _getStatusColor() {
-    switch (event.status) {
+    switch (widget.event.status) {
       case EventStatus.pending:
         return AppColors.warning;
       case EventStatus.approved:
@@ -198,14 +206,14 @@ class _AdminEventCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Event Image
-          if (event.bannerUrl != null)
+          if (widget.event.bannerUrl != null)
             ClipRRect(
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(AppDimensions.radiusM),
                 topRight: Radius.circular(AppDimensions.radiusM),
               ),
               child: Image.network(
-                event.bannerUrl!,
+                widget.event.bannerUrl!,
                 height: 150,
                 width: double.infinity,
                 fit: BoxFit.cover,
@@ -235,7 +243,7 @@ class _AdminEventCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppDimensions.radiusS),
                   ),
                   child: Text(
-                    event.status.name.toUpperCase(),
+                    widget.event.status.name.toUpperCase(),
                     style: AppTextStyles.caption.copyWith(
                       color: _getStatusColor(),
                       fontWeight: FontWeight.bold,
@@ -246,7 +254,7 @@ class _AdminEventCard extends StatelessWidget {
 
                 // Event Title
                 Text(
-                  event.title,
+                  widget.event.title,
                   style: AppTextStyles.heading3,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -260,7 +268,7 @@ class _AdminEventCard extends StatelessWidget {
                         size: AppDimensions.iconS, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      DateTimeHelper.formatDate(event.startDate),
+                      DateTimeHelper.formatDate(widget.event.startDate),
                       style: AppTextStyles.caption,
                     ),
                     const SizedBox(width: AppDimensions.paddingM),
@@ -269,7 +277,7 @@ class _AdminEventCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        event.venue,
+                        widget.event.venue,
                         style: AppTextStyles.caption,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -285,56 +293,71 @@ class _AdminEventCard extends StatelessWidget {
                         size: AppDimensions.iconS, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      'Organizer ID: ${event.organizerId.substring(0, 8)}...',
+                      'Organizer ID: ${widget.event.organizerId.substring(0, 8)}...',
                       style: AppTextStyles.caption,
                     ),
                   ],
                 ),
 
                 // Action Buttons (for pending events)
-                if (event.status == EventStatus.pending) ...[
+                if (widget.event.status == EventStatus.pending) ...[
                   const SizedBox(height: AppDimensions.paddingM),
                   Row(
                     children: [
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Approve Event'),
-                                content: Text('Approve "${event.title}"?'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context, false),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  ElevatedButton(
-                                    onPressed: () => Navigator.pop(context, true),
-                                    child: const Text('Approve'),
-                                  ),
-                                ],
-                              ),
-                            );
+                          onPressed: _isApproving
+                              ? null
+                              : () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: const Text('Approve Event'),
+                                      content: Text('Approve "${widget.event.title}"?'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(context, false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        ElevatedButton(
+                                          onPressed: () => Navigator.pop(context, true),
+                                          child: const Text('Approve'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
 
-                            if (confirmed == true && context.mounted) {
-                              try {
-                                await eventService.approveEvent(event.id);
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Event approved successfully')),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Error: $e')),
-                                  );
-                                }
-                              }
-                            }
-                          },
-                          icon: const Icon(Icons.check),
+                                  if (confirmed == true && context.mounted) {
+                                    setState(() => _isApproving = true);
+                                    try {
+                                      await eventService.approveEvent(widget.event.id);
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Event approved successfully')),
+                                        );
+                                        // Add small delay to ensure Firestore listener propagates
+                                        await Future.delayed(const Duration(milliseconds: 500));
+                                      }
+                                    } catch (e) {
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Error: $e')),
+                                        );
+                                      }
+                                    } finally {
+                                      if (mounted) {
+                                        setState(() => _isApproving = false);
+                                      }
+                                    }
+                                  }
+                                },
+                          icon: _isApproving
+                              ? const SizedBox(
+                                  height: 16,
+                                  width: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.check),
                           label: const Text('Approve'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.success,
@@ -345,8 +368,14 @@ class _AdminEventCard extends StatelessWidget {
                       const SizedBox(width: AppDimensions.paddingS),
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => _showRejectDialog(context, eventService),
-                          icon: const Icon(Icons.close),
+                          onPressed: _isRejecting ? null : () => _showRejectDialog(context, eventService),
+                          icon: _isRejecting
+                              ? const SizedBox(
+                                  height: 16,
+                                  width: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.close),
                           label: const Text('Reject'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.error,
@@ -367,7 +396,7 @@ class _AdminEventCard extends StatelessWidget {
                       Navigator.pushNamed(
                         context,
                         '/admin/event-details',
-                        arguments: event.id,
+                        arguments: widget.event.id,
                       );
                     },
                     child: const Text('View Details'),
@@ -392,7 +421,7 @@ class _AdminEventCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Reject "${event.title}"?'),
+            Text('Reject "${widget.event.title}"?'),
             const SizedBox(height: AppDimensions.paddingM),
             TextField(
               controller: reasonController,
@@ -426,18 +455,25 @@ class _AdminEventCard extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
+      setState(() => _isRejecting = true);
       try {
-        await eventService.rejectEvent(event.id, reasonController.text.trim());
+        await eventService.rejectEvent(widget.event.id, reasonController.text.trim());
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Event rejected')),
           );
+          // Add small delay to ensure Firestore listener propagates
+          await Future.delayed(const Duration(milliseconds: 500));
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Error: $e')),
           );
+        }
+      } finally {
+        if (mounted) {
+          setState(() => _isRejecting = false);
         }
       }
     }

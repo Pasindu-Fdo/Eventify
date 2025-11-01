@@ -110,7 +110,9 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                       labelText: 'Role',
                       prefixIcon: Icon(Icons.admin_panel_settings),
                     ),
-                    items: UserRole.values.map((role) {
+                    items: UserRole.values
+                        .where((role) => role != UserRole.committee)
+                        .map((role) {
                       return DropdownMenuItem(
                         value: role,
                         child: Text(role.name.toUpperCase()),
@@ -262,7 +264,9 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                   },
                 ),
                 const SizedBox(width: AppDimensions.paddingS),
-                ...UserRole.values.map((role) => Padding(
+                ...UserRole.values
+                    .where((role) => role != UserRole.committee)
+                    .map((role) => Padding(
                   padding: const EdgeInsets.only(right: AppDimensions.paddingS),
                   child: _RoleFilterChip(
                     label: role.name.toUpperCase(),
@@ -513,7 +517,9 @@ class _UserCard extends StatelessWidget {
             children: [
               Text('Change role for ${user.name}?'),
               const SizedBox(height: AppDimensions.paddingM),
-              ...UserRole.values.map((role) => RadioListTile<UserRole>(
+              ...UserRole.values
+                  .where((role) => role != UserRole.committee)
+                  .map((role) => RadioListTile<UserRole>(
                 title: Text(role.name.toUpperCase()),
                 value: role,
                 groupValue: selectedRole,
